@@ -6,7 +6,7 @@
 - **摄像头**: [Intel RealSense D435](https://realsenseai.com/products/stereo-depth-camera-d435/)
 - **摄像头支架**: UFACTORY 提供 (可购买或 3D 打印)
   - 购买链接: [UFACTORY 摄像头支架](https://www.ufactory.cc/product-page/ufactory-xarm-camera-stand/)
-  - 3D 文件下载: [Realsense_Camera_Stand.STEP](https://www.ufactory.cc/wp-content/uploads/2024/05/CameraStand_1300.zip)
+  - 3D 文件下载: [Realsense_Camera_Stand.STEP](https://www.ufactory.cc/download/camera-stand-3d-file.zip)
 
 ## 软件
 
