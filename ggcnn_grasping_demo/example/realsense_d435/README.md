@@ -7,7 +7,7 @@
 -   **Camera**: [Intel RealSense D435](https://realsenseai.com/products/stereo-depth-camera-d435/)
 -   **Camera Mount**: Provided by UFACTORY (available for purchase or 3D printing)
     -   Purchase Link: [UFACTORY Camera Stand](https://www.ufactory.cc/product-page/ufactory-xarm-camera-stand/)
-    -   3D File Download: [Realsense_Camera_Stand.STEP](https://www.ufactory.cc/wp-content/uploads/2024/05/CameraStand_1300.zip)
+    -   3D File Download: [Realsense_Camera_Stand.STEP](https://www.ufactory.cc/download/camera-stand-3d-file.zip)
 
 ## Software
 
