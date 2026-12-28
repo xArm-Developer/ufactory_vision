@@ -2,8 +2,11 @@ import time
 import math
 import threading
 import numpy as np
+import bisect
+from collections import deque
 from .helpers.matrix_funcs import euler2mat, convert_pose
 from xarm.wrapper import XArmAPI
+
 
 
 # 3次滑动平均，每组输入为4个变量。[x,y,z,yaw]
@@ -105,6 +108,9 @@ class RobotGrasp(object):
         self.use_vacuum_gripper = grasp_config.get('USE_VACUUM_GRIPPER', False)
         self.min_result_z = grasp_config.get('MIN_RESULT_Z_MM', 200) / 1000
         self.lock_rpy = grasp_config.get('LOCK_RPY', False)
+        self._pose_lock = threading.Lock()
+        self._pose_history = deque(maxlen=2000)
+
         # self.pose_averager = Averager(4, 3)
         self.pose_averager = MinPos(4, 5)
         self.ready_check = False
@@ -118,13 +124,15 @@ class RobotGrasp(object):
         self.ggcnn_t.start()
         self.check_t = threading.Thread(target=self.check_loop, daemon=True)
         self.check_t.start()
-    
+
     def is_alive(self):
         return self.alive
     
     def handle_ggcnn_loop(self):
         while self.arm.connected and self.alive:
             cmd = self.ggcnn_cmd_que.get()
+            if cmd is None:
+                break
             self.grasp(cmd)
 
     def update_pos_loop(self):
@@ -152,9 +160,27 @@ class RobotGrasp(object):
         self.ready_check = True
 
         while self.arm.connected and self.arm.error_code == 0:
-            _, pos = self.arm.get_position()
+            t_before = time.monotonic()
+            code, pos = self.arm.get_position()  # mm / degree
+            t_after = time.monotonic()
             self.arm.get_err_warn_code()
-            self.CURR_POS = [pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]]
+
+            if code == 0 and pos is not None and len(pos) >= 6:
+                self.CURR_POS = [
+                    pos[0], pos[1], pos[2],
+                    pos[3], pos[4], pos[5],
+                ]
+                t_pose = 0.5 * (t_before + t_after)
+                pose_m_rad = [
+                    pos[0] * 0.001,
+                    pos[1] * 0.001,
+                    pos[2] * 0.001,
+                    math.radians(pos[3]),
+                    math.radians(pos[4]),
+                    math.radians(pos[5]),
+                ]
+                with self._pose_lock:
+                    self._pose_history.append([t_pose] + pose_m_rad)
             time.sleep(0.01)
         self.alive = False
         if self.arm.error_code != 0:
@@ -203,7 +229,7 @@ class RobotGrasp(object):
             return
 
         # if abs(self.CURR_POS[0] - self.GOAL_POS[0]) < 5 and abs(self.CURR_POS[1] - self.GOAL_POS[1]) < 5 and abs(self.CURR_POS[5] - self.GOAL_POS[5]) < 5:
-        if abs(self.CURR_POS[0] - self.GOAL_POS[0]) < 2 and abs(self.CURR_POS[1] - self.GOAL_POS[1]) < 2 and abs(self.CURR_POS[1] - self.GOAL_POS[1]) < 0.5:
+        if abs(self.CURR_POS[0] - self.GOAL_POS[0]) < 2 and abs(self.CURR_POS[1] - self.GOAL_POS[1]) < 2:
             if self.GRASP_STATUS < 1:
                 self.arm.set_state(4)
                 self.GRASP_STATUS = 0.1
@@ -262,6 +288,42 @@ class RobotGrasp(object):
         _, eef_pos_mm = self.arm.get_position(is_radian=True)
         eef_pos_m = [eef_pos_mm[0]*0.001, eef_pos_mm[1]*0.001, eef_pos_mm[2]*0.001, eef_pos_mm[3], eef_pos_mm[4], eef_pos_mm[5]]
         return eef_pos_m
+
+    def get_pose_at(self, target_time, max_sample_gap_s=0.12):
+        """按单调时钟插值得到target_time时刻的xyzrpy，单位meter/rad。"""
+        with self._pose_lock:
+            history = list(self._pose_history)
+
+        if len(history) < 2:
+            return None
+
+        times = [row[0] for row in history]
+        if target_time < times[0]:
+            if times[0] - target_time > max_sample_gap_s:
+                return None
+            return list(history[0][1:])
+        if target_time > times[-1]:
+            if target_time - times[-1] > max_sample_gap_s:
+                return None
+            return list(history[-1][1:])
+
+        index = bisect.bisect_left(times, target_time)
+        if index <= 0:
+            return list(history[0][1:])
+        if index >= len(history):
+            return list(history[-1][1:])
+
+        before = history[index - 1]
+        after = history[index]
+        span = after[0] - before[0]
+        if span <= 0.0 or span > max_sample_gap_s:
+            return None
+
+        alpha = (target_time - before[0]) / span
+        return [
+            before[i] + alpha * (after[i] - before[i])
+            for i in range(1, 7)
+        ]
 
     def grasp(self, data):
         if not self.alive or not self.ready_check or not self.ready_grasp:
@@ -325,7 +387,7 @@ class RobotGrasp(object):
             self.GOAL_POS = GOAL_POS
             z = max(self.CURR_POS[2], 380)
             self.arm.set_position(x=self.GOAL_POS[0], y=self.GOAL_POS[1], z=z,
-                                  roll=self.GOAL_POS[3], pitch=self.GOAL_POS[4], yaw=self.GOAL_POS[5], 
+                                  roll=self.GOAL_POS[3], pitch=self.GOAL_POS[4], yaw=self.GOAL_POS[5],
                                   speed=100, acc=1000, wait=False)
             self.GRASP_STATUS = 0.1
 

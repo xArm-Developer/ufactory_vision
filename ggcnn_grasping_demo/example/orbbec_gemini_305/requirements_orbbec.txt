@@ -1,0 +1,7 @@
+numpy==1.24.4
+torch==2.4.1
+opencv-contrib-python==4.10.0.84
+opencv-python==4.10.0.84
+scikit-image==0.21.0
+xarm-python-sdk==1.14.7
+pyorbbecsdk2 ==2.1.3
