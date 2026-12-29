@@ -11,6 +11,7 @@ from camera.orbbec_camera import OrbbecCamera
 from camera.utils import get_combined_img
 from grasp.ggcnn_torch import TorchGGCNN
 from grasp.robot_grasp_lite6 import RobotGrasp
+from device_check import run_check
 from camera.orbbec_camera import OrbbecCamera, LatestSlot
 
 WIN_NAME = 'ORBBEC-Gemini-305-Lite6'
@@ -58,12 +59,31 @@ CAMERA_CAPTURE_LATENCY_S = 0.15
 # Source of the reference image for the device's automatic exposure (AE)
 OB_PROP_DEVICE_AE_REFERENCE_INT = 1
 
+def _grab_camera():
+    import pyorbbecsdk as _ob
+    if _ob.Context().query_devices().get_count() <= 0:
+        raise RuntimeError('Orbbec camera not found (check USB3 connection / camera in use by another program)')
+    cam = OrbbecCamera(width=CAM_WIDTH, height=CAM_HEIGHT, use_latest_callback=True,
+                       capture_latency_s=CAMERA_CAPTURE_LATENCY_S,
+                       ob_ae_reference=OB_PROP_DEVICE_AE_REFERENCE_INT)
+    intr, _ = cam.get_intrinsics(align=True)
+    item = cam.wait_latest_packet(0, timeout=2.0)
+    if item is None:
+        raise RuntimeError('no camera frame received within 2 s')
+    _seq, packet = item
+    return cam, packet['color_image'], packet['depth_image'], intr
+
+
 def main():
-    if len(sys.argv) < 2:
-        print('Usage: {} {{robot_ip}}'.format(sys.argv[0]))
+    check = any(a in ('-check', '--check') for a in sys.argv[1:])
+    args = [a for a in sys.argv[1:] if a not in ('-check', '--check')]
+    if not args:
+        print('Usage: {} {{robot_ip}} [-check]'.format(sys.argv[0]))
         exit(1)
 
-    robot_ip = sys.argv[1]
+    robot_ip = args[0]
+    if check:
+        return run_check(robot_ip, _grab_camera)
 
     depth_img_que = LatestSlot("depth_img_queue")
     ggcnn_cmd_que = Queue(1)
@@ -162,4 +182,4 @@ def main():
             break
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

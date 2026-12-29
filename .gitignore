@@ -12,3 +12,6 @@ dist/
 proj
 rs_ggcnn_demo
 ggcnn_grasping_demo/tmp.txt
+
+# Orbbec SDK runtime logs (created under cwd)
+Log/
