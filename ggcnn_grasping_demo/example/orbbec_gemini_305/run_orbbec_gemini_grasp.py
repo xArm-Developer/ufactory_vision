@@ -21,7 +21,7 @@ MODEL_FILE = os.path.join(os.path.dirname(__file__), '../../models/ggcnn_epoch_2
 # MODEL_FILE = os.path.join(os.path.dirname(__file__), '../../models/epoch_50_cornell')        # GGCNN2
 # use open-loop solution when robot height is over OPEN_LOOP_HEIGHT
 OPEN_LOOP_HEIGHT = 340 # mm
-GGCNN_IN_THREAD = False
+GGCNN_IN_THREAD = True
 
 # show the grasp image of ggcnn or not, otherwise show native depth images.
 SHOW_GRASP_IMG = False
