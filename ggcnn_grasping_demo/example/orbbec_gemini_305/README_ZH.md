@@ -73,6 +73,12 @@ pip install -r requirements_orbbec.txt
     python run_orbbec_gemini_grasp_lite6.py 192.168.1.xxx -check
      ```
 
+#### 3.3 可能遇到的异常
+
+* **Linux 相机权限**: 若 `-check` 报 `usbEnumerator openUsbDevice failed!` 而 `lsusb` 能看到相机，一次性运行包内自带的环境配置脚本（安装 udev 规则）后重新插拔相机:
+     ```bash
+     sudo python "$(python -c 'import importlib.util; print(importlib.util.find_spec("pyorbbecsdk").submodule_search_locations[0])')/shared/setup_env.py"
+     ```
 
 ## 重要提示
 

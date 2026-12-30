@@ -57,6 +57,8 @@ GRASPING_MIN_Z = 70 # mm
 # Correct frame latency when the camera capture interval is 0ms
 CAMERA_CAPTURE_LATENCY_S = 0.15
 # Source of the reference image for the device's automatic exposure (AE)
+# 0: depth based (better depth quality, color may be overexposed)
+# 1: color based (better color exposure, slightly lower depth quality)
 OB_PROP_DEVICE_AE_REFERENCE_INT = 1
 
 def _grab_camera():

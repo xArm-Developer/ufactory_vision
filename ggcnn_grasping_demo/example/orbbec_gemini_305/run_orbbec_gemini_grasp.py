@@ -53,6 +53,8 @@ GRIPPER_Z_MM = 150 # mm
 GRASPING_MIN_Z = 175 # mm
 
 # Source of the reference image for the device's automatic exposure (AE)
+# 0: depth based (better depth quality, color may be overexposed)
+# 1: color based (better color exposure, slightly lower depth quality)
 OB_PROP_DEVICE_AE_REFERENCE_INT = 1
 
 def _grab_camera():

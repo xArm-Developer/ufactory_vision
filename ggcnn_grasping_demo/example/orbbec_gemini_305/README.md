@@ -73,6 +73,13 @@ Replace `192.168.1.xxx` with the actual IP address of your robot arm controller.
     python run_orbbec_gemini_grasp_lite6.py 192.168.1.xxx -check
      ```
 
+#### 3.3 Troubleshooting
+
+*   **Linux Camera Permission**: If `-check` reports `usbEnumerator openUsbDevice failed!` while `lsusb` shows the Orbbec camera, run the bundled environment setup script once (installs the udev rules) and re-plug the camera:
+     ```bash
+     sudo python "$(python -c 'import importlib.util; print(importlib.util.find_spec("pyorbbecsdk").submodule_search_locations[0])')/shared/setup_env.py"
+     ```
+
 ## Important Notes
 
 *   **TCP/Coordinate Offset**: Do not set TCP offset or coordinate offset, otherwise you may need to fine-tune the code.
