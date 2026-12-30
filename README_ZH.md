@@ -18,13 +18,14 @@
 
 | 机械臂型号              | 相机型号                 | 末端执行器         |
 | ----------------------- | ------------------------ | ------------------ |
-| xArm 5/6/7或850 | Intel Realsense D435/D555 或 Luxonis OAK-D-Pro-PoE | UFACTORY 机械爪G1/G2   |
-| Lite 6         | Intel Realsense D435 或 Luxonis OAK-D-Pro-PoE | Lite 6 真空吸头    |
+| xArm 5/6/7或850 | Intel Realsense D435/D555 或 Luxonis OAK-D-Pro-PoE 或 Orbbec Gemini 305 | UFACTORY 机械爪G1/G2   |
+| Lite 6         | Intel Realsense D435 或 Luxonis OAK-D-Pro-PoE 或 Orbbec Gemini 305 | Lite 6 真空吸头    |
 
 
 * 基于 Intel Realsense D435 相机的配置：[Readme](/ggcnn_grasping_demo/example/realsense_d435/README_ZH.md)
 * 基于 Intel Realsense D555 相机的配置：[Readme](/ggcnn_grasping_demo/example/realsense_d555/README_ZH.md)
 * 基于 Luxonis OAK-D-Pro-PoE 相机的配置：[Readme](/ggcnn_grasping_demo/example/luxonis_oak_poe/README_ZH.md)
+* 基于 Orbbec Gemini 305 相机的配置：[Readme](/ggcnn_grasping_demo/example/orbbec_gemini_305/README_ZH.md)
 
 ## 视频演示
 * UFACTORY 850（1000M内置网线） + Realsense D555 + 内部网线走线 + UFACTORY 机械爪G2

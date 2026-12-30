@@ -16,12 +16,13 @@
 
 | Robot Arm Model             | Camera Model                                      | End Effector          |
 | --------------------------- | ------------------------------------------------- | --------------------- |
-| xArm 5/6/7 or 850           | Intel Realsense D435/D555, Luxonis OAK-D-Pro-PoE      | UFACTORY GripperG1/G2      |
-| Lite 6                      | Intel Realsense D435 / Luxonis OAK-D-Pro-PoE      | Vacuum Gripper Lite |
+| xArm 5/6/7 or 850           | Intel Realsense D435/D555, Luxonis OAK-D-Pro-PoE, Orbbec Gemini 305      | UFACTORY GripperG1/G2      |
+| Lite 6                      | Intel Realsense D435 / Luxonis OAK-D-Pro-PoE / Orbbec Gemini 305      | Vacuum Gripper Lite |
 
 * Configuration with Intel Realsense D435 Camera: [Readme](/ggcnn_grasping_demo/example/realsense_d435/README.md)
 * Configuration with Intel Realsense D555 Camera: [Readme](/ggcnn_grasping_demo/example/realsense_d555/README.md)
 * Configuration with Luxonis OAK-D-Pro-PoE Camera: [Readme](/ggcnn_grasping_demo/example/luxonis_oak_poe/README.md)
+* Configuration with Orbbec Gemini 305 Camera: [Readme](/ggcnn_grasping_demo/example/orbbec_gemini_305/README.md)
 
 ## Videos
 * UFACTORY 850(Gigabit Ethernet cable) + Realsense D555 + UFACTORY Gripper G2
